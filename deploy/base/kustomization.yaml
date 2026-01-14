@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+- name: existing-single-inrepo-port-ingress-autodeploy-20260114134734-environment-values
+  envs:
+  - environment-values.env
+- name: existing-single-inrepo-port-ingress-autodeploy-20260114134734-container-vars
+  envs:
+  - container.env
+generatorOptions:
+  disableNameSuffixHash: true # use a static name
+labels:
+- pairs:
+    app: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+    app.kubernetes.io/name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+    app.kubernetes.io/part-of: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+resources:
+- deployment.yaml
+- service.yaml
+- serviceaccount.yaml

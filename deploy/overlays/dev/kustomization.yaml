@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+configMapGenerator:
+- behavior: merge
+  name: existing-single-inrepo-port-ingress-autodeploy-20260114134734-environment-values
+  envs:
+  - environment-values.env
+- behavior: merge
+  name: existing-single-inrepo-port-ingress-autodeploy-20260114134734-container-vars
+  envs:
+  - container.env
+kind: Kustomization
+labels:
+- pairs:
+    app.kubernetes.io/name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+    app.kubernetes.io/version: 
+namespace: dev
+resources:
+  - ../../base
+
+components:
+  - ../../components/ingress
+
+images:
+- name: ghcr.io/koala-tests/existing-single-inrepo-port-ingress-autodeploy-20260114134734
+  newTag: 

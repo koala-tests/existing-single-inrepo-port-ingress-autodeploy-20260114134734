@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+spec:
+  ports:
+    - port: 9999
+      targetPort: 9999
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: existing-single-inrepo-port-ingress-autodeploy-20260114134734

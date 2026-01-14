@@ -1,0 +1,70 @@
+name: Build & Test Go
+description: Set up Go environment, run tests and linting. Docker image is built by build_image.yml using multi-stage Dockerfile.
+inputs:
+  go_version:
+    description: "Go version to use"
+    required: false
+    default: "1.25"
+  token:
+    description: "SSH key for private repository access"
+    required: false
+  service_dir:
+    description: "The directory of the service"
+    required: false
+    default: "."
+  service_name:
+    description: "The name of the service"
+    required: false
+  working_directory:
+    description: "Working directory where the code is located"
+    required: false
+    default: "."
+  run_tests:
+    description: "Whether to run tests"
+    required: false
+    default: "true"
+  run_lint:
+    description: "Whether to run linting"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go_version }}
+        cache-dependency-path: ${{ inputs.working_directory }}/**/go.sum
+
+    - name: Configure private repository access
+      if: ${{ inputs.token != '' }}
+      uses: webfactory/ssh-agent@v0.9.0
+      with:
+        ssh-private-key: ${{ inputs.token }}
+
+    - name: Configure git for private modules
+      if: ${{ inputs.token != '' }}
+      shell: bash
+      run: git config --global url."ssh://git@github.com/".insteadOf "https://github.com/"
+
+    - name: Download dependencies
+      shell: bash
+      working-directory: ${{ inputs.working_directory }}/${{ inputs.service_dir }}
+      env:
+        GOPRIVATE: github.com/koalaops/*,github.com/skyhook-io/*
+      run: go mod download
+
+    - name: Run tests
+      if: ${{ inputs.run_tests == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working_directory }}/${{ inputs.service_dir }}
+      run: go test -v -race -coverprofile=coverage.out ./...
+
+    - name: Run linting
+      if: ${{ inputs.run_lint == 'true' }}
+      uses: golangci/golangci-lint-action@v9
+      with:
+        version: latest
+        working-directory: ${{ inputs.working_directory }}/${{ inputs.service_dir }}
+        args: --timeout=5m

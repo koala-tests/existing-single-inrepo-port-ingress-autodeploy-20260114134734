@@ -1,0 +1,66 @@
+ServiceName = "existing-single-inrepo-port-ingress-autodeploy-20260114134734"
+Name = ""
+Description = "E2E integration test"
+Owners = ["eyal.dulb@gmail.com"]
+ServerFramework = "go-server"
+ServerMain = ""
+ArtifactRepository = "ghcr.io/koala-tests"
+Port = 9999
+ContainerEnvFileName = "container.env"
+EnvironmentConfigFileName = "environment-values.env"
+LegacyIngressPatchEnabled = false
+EnvNamePrefixEnabled = false
+EnableEnvNamePrefix = false
+LegacyObjectSuffixEnabled = false
+
+[KoalaVersionInfo]
+  Version = ""
+  DeployWorkflowVersion = ""
+
+[Repo]
+  Name = "existing-single-inrepo-port-ingress-autodeploy-20260114134734"
+  GitUser = "koala-tests"
+  URL = "https://github.com/koala-tests/existing-single-inrepo-port-ingress-autodeploy-20260114134734"
+  Path = ""
+  IsMonorepo = false
+  Token = ""
+
+[TemplateConfig]
+  Repo = ""
+  Path = ""
+
+[OpenAPIConfig]
+  SpecPath = ""
+  QueryPath = ""
+  CodegenTool = ""
+
+[[Environments]]
+  Name = "dev"
+  Namespace = "dev"
+  Cluster = "nonprod-cluster-us-east1"
+  Location = "us-east1"
+  CloudProvider = "gcp"
+  IngressEnabled = false
+  IngressHost = ""
+  [Environments.EnvDeploymentConfig]
+    AutoDeploy = true
+
+[SSLConfig]
+  CertName = ""
+  Issuer = ""
+  IssuerContactEmail = ""
+
+[Metrics]
+  Collector = ""
+  [Metrics.Endpoint]
+    Path = ""
+    Port = 0
+    Scheme = ""
+    Interval = ""
+
+[Tracing]
+  Backend = ""
+  URL = ""
+
+[Profiling]
+  Tool = ""
