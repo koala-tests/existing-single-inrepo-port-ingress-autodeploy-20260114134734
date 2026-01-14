@@ -1,0 +1,58 @@
+# Release Workflow
+# Automated CI/CD pipeline triggered on push to main branch
+
+name: Release
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  image_tag:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      
+      - name: Determine image tag
+        id: tag
+        uses: skyhook-io/determine-image-tag@v1
+        with:
+          tag_format: branch-date-counter
+          include_counter: true
+
+  build:
+    needs: image_tag
+    uses: ./.github/workflows/build_image.yml
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
+      packages: write
+    with:
+      service_name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+      tag:          ${{ needs.image_tag.outputs.tag }}
+      ref:          ${{ github.sha }}
+
+  deploy:
+    needs: [image_tag, build]
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+    permissions:
+      contents: "write"
+      id-token: "write"
+    with:
+      environment: dev
+      tag: ${{ needs.image_tag.outputs.tag }}
+      image: ghcr.io/koala-tests/existing-single-inrepo-port-ingress-autodeploy-20260114134734
+      service_name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+      cloud_provider_account_location_cluster: gcp/koalabackend/us-east1/nonprod-cluster-us-east1
+      deploy_config_source: ""
+

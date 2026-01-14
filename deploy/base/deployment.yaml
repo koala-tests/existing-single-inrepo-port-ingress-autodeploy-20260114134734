@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+  template:
+    spec:
+      serviceAccountName: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+      imagePullSecrets:
+      - name: ghcr-image-pull-secret
+      containers:
+      - name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+        image: ghcr.io/koala-tests/existing-single-inrepo-port-ingress-autodeploy-20260114134734:latest
+        resources:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+          limits:
+            cpu: 1000m
+            memory: 2048Mi
+        ports:
+        - containerPort: 9999
+        envFrom:
+        - configMapRef:
+            name: existing-single-inrepo-port-ingress-autodeploy-20260114134734-container-vars
+    metadata:
+      labels:
+        app.kubernetes.io/name: existing-single-inrepo-port-ingress-autodeploy-20260114134734

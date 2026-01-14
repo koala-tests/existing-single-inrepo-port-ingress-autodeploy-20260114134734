@@ -1,0 +1,20 @@
+env:
+  - CGO_ENABLED=0
+
+before:
+  hooks:
+    - go mod tidy
+    - go mod download
+builds:
+  - id: server
+    main: ./main.go
+    binary: server
+    targets:
+      - linux_amd64_v1
+      - darwin_arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+archives:
+  - format: binary
+## NOTE: Docker image builds are handled by the separate build_image.yml workflow
+

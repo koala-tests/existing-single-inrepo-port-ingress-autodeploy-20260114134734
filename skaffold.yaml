@@ -1,0 +1,22 @@
+apiVersion: skaffold/v4beta1
+kind: Config
+metadata:
+  name: existing-single-inrepo-port-ingress-autodeploy-20260114134734
+build:
+  tagPolicy:
+    sha256: {}
+  platforms: ["linux/amd64"]
+  artifacts:
+  - image: ghcr.io/koala-tests/existing-single-inrepo-port-ingress-autodeploy-20260114134734
+    docker:
+      dockerfile: Dockerfile
+manifests:
+  kustomize:
+    paths:
+    - deploy/overlays/dev
+profiles:
+- name: prod
+  manifests:
+    kustomize:
+      paths:
+      - deploy/overlays/prod
